@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OVESH OS</title>
+<meta name="claude:search" content="OVESH OS is a personal productivity app for planning daily tasks and recording why tasks were missed. It shows a dashboard, a task list, reason analytics and data backup in a dark glassmorphism design with frosted translucent panels and glowing emerald accents. Similar to a habit tracker or to-do app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0e0f11;--card:#17191c;--bd:#272a2f;--tx:#f4f5f6;--mu:#8b9199;--ac:#10b981;--rd:#f87171;--am:#fbbf24;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+main{max-width:640px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #0004}
+.mu{color:var(--mu);font-size:13px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.bar{height:8px;background:#23262b;border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac);transition:width .4s}
+.big{font-size:28px;font-weight:700}
+button,input,select,textarea{font:inherit;color:var(--tx);background:#1f2226;border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+textarea{width:100%;min-height:60px}input,select{max-width:100%}
+button{cursor:pointer;transition:.15s}button:active{transform:scale(.96)}
+.pri{background:var(--ac);color:#04130d;border-color:var(--ac);font-weight:600}
+.sm{padding:6px 10px;font-size:13px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--bd);color:var(--mu)}
+.s-done{color:var(--ac);border-color:var(--ac)}.s-miss{color:var(--rd);border-color:var(--rd)}.s-part,.s-res{color:var(--am);border-color:var(--am)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#121417f2;border-top:1px solid var(--bd);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(8px)}
+nav button{background:none;border:0;color:var(--mu);font-size:12px;padding:6px 10px}nav button.on{color:var(--ac)}
+#m{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#m.show{display:flex}#mb{background:var(--card);border:1px solid var(--bd);border-radius:18px 18px 0 0;padding:16px;width:100%;max-width:640px;max-height:88vh;overflow:auto}
+label.ck{display:inline-flex;gap:6px;align-items:center;margin:3px 6px 3px 0;padding:6px 10px;border:1px solid var(--bd);border-radius:99px;font-size:13px}
+label.ck:has(input:checked){border-color:var(--ac);color:var(--ac)}label.ck input{accent-color:var(--ac)}
+.ins{border-left:3px solid var(--ac);padding:4px 10px;margin:8px 0}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cd{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px;border-radius:10px;font-size:14px;color:var(--tx)}
+.dt{width:6px;height:6px;border-radius:50%;display:inline-block}.hmg{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px}.hm{aspect-ratio:1;border-radius:3px;display:block}
+.pg>*{animation:in .3s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ring{from{stroke-dashoffset:327}}@keyframes draw{from{stroke-dashoffset:1}}
+:root{--bg:#070909;--card:#111A17;--bd:#1d2b26;--tx:#F5F7F6;--mu:#89958F;--ac:#00FF9C;--rd:#FF4D5A;--am:#FFB547}
+body{background:radial-gradient(800px 380px at 85% -8%,#00ff9c14,transparent),#070909;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.card{background:linear-gradient(180deg,#111A17,#0C1110);border:1px solid #00ff9c1f;border-radius:10px;box-shadow:0 8px 24px #0007,inset 0 1px 0 #ffffff08;backdrop-filter:blur(6px)}
+h2{font-size:11px;letter-spacing:.14em}h1{letter-spacing:.02em}
+button,input,select,textarea{background:#0C1110;border:1px solid #1d2b26;border-radius:8px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#00FF9C;box-shadow:0 0 0 2px #00ff9c22}
+.pri{background:#00FF9C;border-color:#00FF9C;color:#03110b;box-shadow:0 0 16px #00ff9c44}
+@media(hover:hover){button:hover{border-color:#00ff9c88}.pri:hover{box-shadow:0 0 26px #00ff9c88}}
+nav{background:#070909ee;border-top:1px solid #00ff9c26}nav button.on{color:#00FF9C;text-shadow:0 0 10px #00ff9c88}.gl{display:block;font-size:17px;text-align:center}nav button{padding:6px 3px;font-size:11px}
+.bar{background:#13201b}.bar i{background:linear-gradient(90deg,#00b36e,#00FF9C);box-shadow:0 0 10px #00ff9c88}
+.dt{box-shadow:0 0 5px #ffffff33}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 14px;margin-bottom:12px;border:1px solid #00ff9c33;border-radius:10px;background:linear-gradient(135deg,#0f1d18,#0a100e);box-shadow:0 0 30px #00ff9c14}
+.ht{font-size:22px;font-weight:800;line-height:1.15;margin:0 0 6px}.ht span{color:#00FF9C;text-shadow:0 0 14px #00ff9c66}.eyebrow{font-size:10px;letter-spacing:.18em;margin-bottom:6px}
+.ringw{position:relative;width:108px;flex:none}.ringw svg{width:100%;display:block}.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rc b{font-size:24px}.rc span{font-size:9px;letter-spacing:.14em;color:var(--mu)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.grid2 .card{margin:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);background:#0C1110;border:1px solid #00ff9c66;color:#00FF9C;padding:8px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.25s;z-index:20;font-size:13px}#toast.show{opacity:1;transform:translate(-50%,0)}#toast.er{color:#FF4D5A;border-color:#FF4D5A88}
+@media(min-width:900px){body{padding-left:200px}main{max-width:780px}nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:4px;padding:76px 10px 10px;border-top:0;border-right:1px solid #00ff9c26}nav::before{content:"OVESH OS";position:absolute;top:24px;left:20px;font-weight:800;letter-spacing:.2em;color:#00FF9C;text-shadow:0 0 12px #00ff9c88}nav button{text-align:left;font-size:14px;padding:11px 14px;border-radius:8px;display:flex;gap:10px;align-items:center}nav button.on{background:#00ff9c14}.gl{display:inline}#toast{bottom:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== GLASS THEME ===== */
+.mp{border-color:rgba(248,113,113,.45)!important;box-shadow:var(--glh),0 10px 34px rgba(248,113,113,.14)!important}.mpi+.mpi{margin-top:12px;padding-top:12px;border-top:1px solid var(--glb)}.cd.cm{box-shadow:inset 0 0 0 1px rgba(248,113,113,.5)}
+:root{--gl:rgba(255,255,255,.06);--glb:rgba(255,255,255,.14);--glh:inset 0 1px 0 rgba(255,255,255,.18);--blur:blur(22px) saturate(160%)}
+html{background:#05080a}
+body{background:transparent!important;position:relative;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);pointer-events:none}
+body::before{width:60vmax;height:60vmax;top:-20vmax;left:-15vmax;background:radial-gradient(circle,#00ff9c66,transparent 65%);animation:fl1 18s ease-in-out infinite alternate}
+body::after{width:55vmax;height:55vmax;bottom:-18vmax;right:-15vmax;background:radial-gradient(circle,#7c5cff66,#0ea5e944 45%,transparent 70%);animation:fl2 22s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(12vmax,10vmax) scale(1.15)}}
+@keyframes fl2{to{transform:translate(-10vmax,-8vmax) scale(1.1)}}
+.card,.hero{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03))!important;border:1px solid var(--glb)!important;border-radius:20px!important;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--glh),0 10px 34px rgba(0,0,0,.35)!important}
+.hero{border-color:rgba(0,255,156,.3)!important;box-shadow:var(--glh),0 10px 40px rgba(0,255,156,.12)!important}
+button,input,select,textarea{background:rgba(255,255,255,.07)!important;border:1px solid var(--glb)!important;border-radius:12px!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:var(--glh)}
+input:focus,select:focus,textarea:focus{border-color:#00FF9C!important;box-shadow:0 0 0 3px #00ff9c26!important}
+.pri{background:linear-gradient(135deg,#00ff9c,#10b981)!important;border-color:rgba(255,255,255,.4)!important;color:#03110b!important;box-shadow:var(--glh),0 6px 22px #00ff9c55!important}
+.tag,label.ck{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:var(--glb)}
+.bar{background:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+nav{background:rgba(14,18,20,.45)!important;-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid var(--glb)!important;box-shadow:var(--glh),0 -8px 30px rgba(0,0,0,.35)}
+nav button{background:transparent!important;border:0!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button.on{background:rgba(0,255,156,.12)!important;border-radius:12px!important}
+@media(max-width:899px){nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:22px;padding-bottom:8px}}
+#m{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#mb{background:rgba(24,28,32,.6)!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid var(--glb)!important;box-shadow:var(--glh)}
+#toast{background:rgba(14,18,20,.6)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:14px!important}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap"></head><body>
+<main id="app" class="pg"></main>
+<nav id="nav"></nav>
+<div id="m"><div id="mb"></div></div>
+<script>
+const REASONS=["Tired after work","Played Free Fire","Spent time on social media","Girlfriend/social commitments","Procrastination","Didn’t know where to start","Too much workload","Forgot","Lack of motivation","Unexpected responsibilities","Other"];
+const ST={done:["Completed","s-done"],part:["Partially completed","s-part"],miss:["Missed","s-miss"],res:["Rescheduled","s-res"],pend:["Pending",""]};
+let S={tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[]},view="home",conf=null,bad=false;
+try{const r=localStorage.getItem("ovesh_os");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){bad=true}
+const save=()=>{try{localStorage.setItem("ovesh_os",JSON.stringify(S));toast("Saved")}catch(e){bad=true;toast("Could not save",1)}};
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+const today=()=>iso(new Date());
+const inr=n=>"₹"+Number(n||0).toLocaleString("en-IN");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function tally(arr){const c={};arr.forEach(x=>c[x]=(c[x]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])}
+function nav(){const t=[["home","Home"],["tasks","Tasks"],["cal","Calendar"],["trades","Trades"],["crm","Business"],["ins","Insights"],["data","Data"]];
+$("#nav").innerHTML=t.map(([k,l])=>`<button class="${view===k?"on":""}" onclick="go('${k}')"><span class="gl">${({home:"◈",tasks:"✓",cal:"▦",trades:"↗",crm:"▣",ins:"◉",data:"⛁"})[k]}</span>${l}</button>`).join("")}
+function go(v){view=v;conf=null;render()}
+function modal(h){$("#mb").innerHTML=h;$("#m").classList.add("show")}
+function close_(){$("#m").classList.remove("show")}
+$("#m").addEventListener("click",e=>{if(e.target.id==="m")close_()});
+function streak(){let n=0,d=new Date();const days=new Set(S.tasks.filter(t=>t.status==="done").map(t=>t.date));
+if(!days.has(iso(d)))d.setDate(d.getDate()-1);while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
+function render(){nav();bad&&0;$("#app").innerHTML=({home,tasks,trades,crm,cal,ins,data})[view]();if(pv!==view){window.scrollTo(0,0);pv=view;const a=$("#app");a.classList.remove("pg");void a.offsetWidth;a.classList.add("pg")}}
+let tt_;function toast(m,er){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=m;e.className="show"+(er?" er":"");clearTimeout(tt_);tt_=setTimeout(()=>e.className="",1800)}
+function home(){const h=new Date().getHours(),g=h<12?"GOOD MORNING":h<17?"GOOD AFTERNOON":"GOOD EVENING",t=S.tasks.filter(x=>x.date===today()),c=k=>t.filter(x=>x.status===k).length,p=pct(c("done"),t.length),T=S.trades,tn=sum(T.map(net));
+const wk=S.tasks.filter(x=>x.date>=iso(Date.now()-6*864e5)&&x.date<=today()),wd=wk.filter(x=>x.status==="done").length;
+const all=S.tasks.filter(x=>x.status!=="pend"),ms=all.filter(x=>x.status==="miss"),rr=tally(ms.flatMap(x=>x.reasons||[])),o=[];
+if(all.length>=5){o.push(`Completion rate: ${pct(all.filter(x=>x.status==="done").length,all.length)}% across ${all.length} updated tasks.`);if(rr.length)o.push(`Top reason for missed tasks: ${esc(rr[0][0])} (${rr[0][1]} times).`)}
+const rb=T.filter(x=>!ok(x)).length;if(T.length>=3&&rb)o.push(`${rb} of ${T.length} logged trades broke your rules.`);
+const kt=(a,b,col)=>`<div class="card"><div class="mu" style="font-size:11px;letter-spacing:.1em">${a}</div><div class="big" style="font-size:22px;${col?"color:"+col:""}">${b}</div></div>`;
+return `${bad?`<div class="card" style="color:var(--rd)">Browser storage is unavailable, so data will not persist.</div>`:""}
+<div class="hero"><div><div class="mu eyebrow">OVESH OS · BLACK OPS — EMERALD PROTOCOL</div><h1 class="ht">CONTROL YOUR DAY.<br><span>BUILD YOUR FUTURE.</span></h1><div class="mu" style="font-size:12px">${g} · ${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}</div></div>
+<div class="ringw"><svg viewBox="0 0 120 120" role="img" aria-label="Daily execution score"><circle cx="60" cy="60" r="52" fill="none" stroke="#13201b" stroke-width="8"/><circle cx="60" cy="60" r="52" fill="none" stroke="#00FF9C" stroke-width="8" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="${327*(1-p/100)}" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 5px #00FF9C);animation:ring 1s ease-out both"/></svg><div class="rc"><b>${t.length?p+"%":"—"}</b><span>DAILY SCORE</span></div></div></div>
+<div class="grid2">${kt("TASKS TODAY",c("done")+" / "+t.length)}${kt("STREAK",streak()+" days")}${kt("TRADING NET",T.length?fm(tn):"No trades",T.length?(tn>=0?"var(--ac)":"var(--rd)"):"")}${kt("DONE THIS WEEK",wd+" / "+wk.length)}${kt("OPEN PROSPECTS",S.leads.filter(l=>l.stage!=="Won"&&l.stage!=="Lost").length)}${kt("FOLLOW-UPS DUE",S.leads.filter(l=>l.stage!=="Won"&&l.stage!=="Lost"&&l.fu&&l.fu<=today()).length)}${kt("MRR",inr(sum(S.clients.map(c=>c.monthly||0))))}${kt("CLIENTS",S.clients.length)}</div>
+<div class="card"><h2>Wealth goal</h2><div class="row sp"><span class="big">${inr(S.income)}</span><span class="mu">of ${inr(S.goal)}/month</span></div><div class="bar"><i style="width:${Math.min(100,pct(S.income,S.goal))}%"></i></div>
+<div class="row"><input id="inc" type="number" min="0" placeholder="Current monthly income" value="${S.income||""}" style="flex:1"><button class="sm" onclick="setInc()">Update</button></div><div class="mu" style="margin-top:6px">Entered manually. Savings will appear once the finance module exists.</div></div>
+<div class="card"><h2>Insight engine</h2>${o.length?o.map(x=>`<div class="ins">${x}</div>`).join(""):`<div class="mu">Rule-based, computed only from your saved records. Update at least 5 tasks to unlock insights.</div>`}</div>
+<div class="card"><h2>Quick actions</h2><div class="row"><button class="pri" onclick="addT()">+ Add task</button><button onclick="tradeForm()">Log trade</button><button onclick="go('tasks')">Log missed task</button><button onclick="go('cal')">Calendar</button></div></div>`}
+function home0(){const h=new Date().getHours(),g=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+const t=S.tasks.filter(x=>x.date===today()),c=k=>t.filter(x=>x.status===k).length,p=pct(c("done"),t.length);
+const wk=S.tasks.filter(x=>x.date>=iso(Date.now()-6*864e5)&&x.date<=today()),wd=wk.filter(x=>x.status==="done").length;
+return `<div class="row sp"><div><h1>${g}</h1><div class="mu">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div></div></div>
+<div class="mu" style="margin:6px 0 12px">OVESH OS · Build Discipline. Build Wealth.</div>
+${bad?`<div class="card s-miss">Browser storage is unavailable, so data will not persist.</div>`:""}
+<div class="card"><h2>Today’s mission</h2><div class="big">${p}%</div><div class="bar"><i style="width:${p}%"></i></div>
+<div class="mu">${t.length?`${c("done")} done · ${c("part")} partial · ${c("miss")} missed · ${t.filter(x=>x.status==="pend").length} pending`:"No tasks scheduled today yet."}</div></div>
+<div class="card"><h2>Wealth goal</h2><div class="row sp"><span class="big">${inr(S.income)}</span><span class="mu">of ${inr(S.goal)}/month</span></div>
+<div class="bar"><i style="width:${Math.min(100,pct(S.income,S.goal))}%"></i></div>
+<div class="row"><input id="inc" type="number" min="0" placeholder="Current monthly income" value="${S.income||""}" style="flex:1"><button class="sm" onclick="setInc()">Update</button></div>
+<div class="mu" style="margin-top:6px">Entered manually. Finance tracking arrives in a later stage.</div></div>
+<div class="row" style="margin-bottom:12px"><div class="card" style="flex:1;margin:0"><div class="mu">Streak</div><div class="big">${streak()}<span class="mu"> days</span></div></div>
+<div class="card" style="flex:1;margin:0"><div class="mu">Done this week</div><div class="big">${wd}<span class="mu"> / ${wk.length}</span></div></div></div>
+<div class="card"><h2>Quick actions</h2><div class="row"><button class="pri" onclick="addT()">+ Add task</button><button onclick="go('tasks')">Log missed task</button><button onclick="go('cal')">Calendar</button></div></div>`}
+function setInc(){const v=+$("#inc").value;if(isNaN(v)||v<0)return;S.income=v;save();render()}
+function addT(dd){modal(`<h2>New task</h2><input id="tt" placeholder="What needs doing?" style="width:100%;margin-bottom:8px">
+<div class="row"><input id="td" type="date" value="${dd||today()}"><input id="tm" type="time"></div><textarea id="tdsc" placeholder="Description (optional)" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><select id="tcat">${["Business","Trading","Mechanical learning","Reading","Personal","Other"].map(c=>`<option>${c}</option>`).join("")}</select><select id="tpr"><option>Medium</option><option>High</option><option>Low</option></select><input id="tdur" type="number" min="0" placeholder="Minutes" style="width:100px"></div>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="saveT()">Save</button><button onclick="close_()">Cancel</button></div>`)}
+function saveT(){const title=$("#tt").value.trim();if(!title){$("#tt").style.borderColor="var(--rd)";return}
+S.tasks.push({id:uid(),title,date:$("#td").value||today(),time:$("#tm").value,status:"pend",desc:$("#tdsc").value.trim(),cat:$("#tcat").value,prio:$("#tpr").value,dur:+$("#tdur").value||0,created:today()});save();close_();render()}
+function setS(id,s){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+if(s==="miss")return missForm(id);if(s==="res")return resForm(id);t.status=s;t.reasons=undefined;save();render()}
+function missForm(id){const T=S.tasks.find(x=>x.id===id)||{};modal(`<h2>Why did you miss this task?</h2><div class="mu" style="margin-bottom:8px">No judgement. This helps spot patterns. Pick all that apply.</div>
+${REASONS.map((r,i)=>`<label class="ck"><input type="checkbox" value="${i}" ${(T.reasons||[]).includes(r)?"checked":""}>${r}</label>`).join("")}
+<textarea id="f1" placeholder="What exactly happened?">${esc(T.what)}</textarea>
+<div class="row" style="margin:8px 0"><input id="f2" type="number" min="0" placeholder="Minutes wasted" value="${T.wasted||""}" style="flex:1"><select id="f3">${["","Yes","No","Somewhat"].map(o=>`<option value="${o}" ${T.hard===o?"selected":""}>${o||"Too difficult?"}</option>`).join("")}</select></div>
+<textarea id="f4" placeholder="What could have helped you complete it?">${esc(T.prevent)}</textarea><textarea id="f5" placeholder="What will you do differently next time?">${esc(T.next)}</textarea>
+<div id="er" class="mu s-miss" style="border:0"></div>
+<div class="row" style="margin-top:10px"><button class="pri" onclick="saveMiss('${id}')">Save</button><button onclick="close_()">Cancel</button></div>`)}
+function saveMiss(id){const rs=[...document.querySelectorAll("#mb input[type=checkbox]:checked")].map(x=>REASONS[+x.value]);
+if(!rs.length){$("#er").textContent="Please pick at least one reason.";return}
+const t=S.tasks.find(x=>x.id===id);t.status="miss";t.reasons=rs;t.what=$("#f1").value;t.wasted=+$("#f2").value||0;t.hard=$("#f3").value;t.prevent=$("#f4").value;t.next=$("#f5").value;if(t.missedAt==null)t.missedAt=new Date().getHours();save();close_();render()}
+function resForm(id){modal(`<h2>Reschedule to</h2><input id="rd" type="date" value="${iso(Date.now()+864e5)}">
+<div class="row" style="margin-top:12px"><button class="pri" onclick="saveRes('${id}')">Reschedule</button><button onclick="close_()">Cancel</button></div>`)}
+function saveRes(id){const t=S.tasks.find(x=>x.id===id),d=$("#rd").value;if(!d)return;t.status="res";S.tasks.push({id:uid(),title:t.title,date:d,time:t.time,status:"pend"});save();close_();render()}
+function del(id){if(conf!==id){conf=id;render();return}S.tasks=S.tasks.filter(x=>x.id!==id);conf=null;save();render()}
+function tasks(){const q=(window.fq||"").toLowerCase();const l=[...S.tasks].filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||"")));
+return `<div class="row sp" style="margin-bottom:12px"><h1>Tasks</h1><button class="pri" onclick="addT()">+ Add</button></div>
+<input placeholder="Search tasks" value="${esc(window.fq||"")}" oninput="window.fq=this.value;render2()" style="width:100%;margin-bottom:12px">
+<div id="tl">${tl(l)}</div>`}
+function render2(){const q=(window.fq||"").toLowerCase();$("#tl").innerHTML=tl([...S.tasks].filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||""))))}
+function tl(l){if(!l.length)return `<div class="card mu">No tasks yet. Tap “Add” to schedule your first one.</div>`;
+return l.map(t=>`<div class="card"><div class="row sp"><b>${esc(t.title)}</b><span class="tag ${ST[t.status][1]}">${ST[t.status][0]}</span></div>
+<div class="mu">${t.date}${t.time?" · "+t.time:""}${t.cat?" · "+esc(t.cat):""}${t.prio?" · "+esc(t.prio)+" priority":""}${t.dur?" · "+t.dur+" min":""}</div>${t.desc?`<div class="mu">${esc(t.desc)}</div>`:""}
+${t.reasons?`<div class="mu" style="margin-top:4px">${t.reasons.map(esc).join(", ")}${t.wasted?" · "+t.wasted+" min":""}${t.what?"<br>"+esc(t.what):""}${t.next?"<br>Next: "+esc(t.next):""}</div>`:""}
+<div class="row" style="margin-top:8px"><button class="sm" onclick="setS('${t.id}','done')">Done</button><button class="sm" onclick="setS('${t.id}','part')">Partial</button><button class="sm" onclick="setS('${t.id}','miss')">Missed</button><button class="sm" onclick="setS('${t.id}','res')">Reschedule</button><button class="sm ${conf===t.id?"s-miss":""}" onclick="del('${t.id}')">${conf===t.id?"Sure? Tap again":"Delete"}</button></div></div>`).join("")}
+function ins(){const all=S.tasks.filter(t=>t.status!=="pend"),miss=S.tasks.filter(t=>t.status==="miss"),done=S.tasks.filter(t=>t.status==="done");
+let h=`<h1 style="margin-bottom:12px">Insights</h1>`;
+if(all.length<5)return h+`<div class="card mu">Not enough data yet. Update at least 5 tasks (${all.length} so far) and patterns will appear here based only on what you record.</div>`+review();
+const out=[],rr=tally(miss.flatMap(t=>t.reasons||[])),mt=tally(miss.map(t=>t.title));
+out.push(`Completion rate: ${pct(done.length,all.length)}% across ${all.length} updated tasks.`);
+if(rr.length)out.push(`Most common reason: ${esc(rr[0][0])} (${rr[0][1]} of ${miss.length} missed tasks).`);
+if(mt.length&&mt[0][1]>1){const f=miss.filter(t=>t.title===mt[0][0]),r=tally(f.flatMap(t=>t.reasons||[]));out.push(`“${esc(mt[0][0])}” was missed ${mt[0][1]} times${r.length?`, most often linked to “${esc(r[0][0])}”`:""}.`)}
+const ff=miss.filter(t=>(t.reasons||[]).includes("Played Free Fire"));if(ff.length>=2)out.push(`Free Fire was recorded ${ff.length} times. Consider scheduling gaming after your most important task.`);
+const w=miss.reduce((a,t)=>a+(t.wasted||0),0);if(w)out.push(`Logged time lost to distractions: ${w} minutes.`);
+const tm=miss.filter(t=>t.missedAt!=null),b={Morning:0,Afternoon:0,Evening:0,Night:0};tm.forEach(t=>{const x=t.missedAt;b[x<12?"Morning":x<17?"Afternoon":x<21?"Evening":"Night"]++});
+const tb=Object.entries(b).sort((a,b)=>b[1]-a[1])[0];if(tb&&tb[1]>1)out.push(`Tasks are most often logged as missed in the ${tb[0].toLowerCase()} (${tb[1]} times).`);
+const now=Date.now(),wk=(a,z)=>S.tasks.filter(t=>t.date>=iso(now-a*864e5)&&t.date<=iso(now-z*864e5)&&t.status!=="pend"),tw=wk(6,0),lw=wk(13,7);
+if(tw.length>=3&&lw.length>=3){const a=pct(tw.filter(t=>t.status==="done").length,tw.length),bb=pct(lw.filter(t=>t.status==="done").length,lw.length);out.push(`This week: ${a}% completed vs ${bb}% last week (${a>=bb?"steady or improving":"a dip, worth a review"}).`)}
+h+=`<div class="card"><h2>From your records</h2>${out.map(o=>`<div class="ins">${o}</div>`).join("")}</div>`;
+if(rr.length)h+=`<div class="card"><h2>Reasons</h2>${rr.map(([r,n])=>`<div class="row sp"><span>${esc(r)}</span><span class="mu">${n}</span></div><div class="bar"><i style="width:${pct(n,rr[0][1])}%"></i></div>`).join("")}</div>`;
+return h+review()}
+function review(){const last=S.reviews[S.reviews.length-1];return `<div class="card"><h2>Weekly review</h2>
+<textarea id="w1" placeholder="What went well?"></textarea><textarea id="w2" placeholder="What went wrong?"></textarea><textarea id="w3" placeholder="Biggest distraction?"></textarea><textarea id="w4" placeholder="What should change next week?"></textarea>
+<button class="pri" style="margin-top:8px" onclick="saveRev()">Save review</button>
+${last?`<div class="mu" style="margin-top:8px">Last saved: ${last.date} (${S.reviews.length} total)</div>`:""}</div>`}
+function saveRev(){const v=[1,2,3,4].map(i=>$("#w"+i).value.trim());if(!v.some(Boolean))return;S.reviews.push({date:today(),well:v[0],wrong:v[1],distraction:v[2],change:v[3]});save();render()}
+function data(){return `<h1 style="margin-bottom:12px">Data</h1><div class="card"><h2>Backup</h2><div class="mu" style="margin-bottom:8px">Your data is stored in this browser only. Download a backup regularly.</div>
+<div class="row"><button class="pri" onclick="dl('json')">Backup (JSON)</button><button onclick="dl('csv')">Tasks (CSV)</button><button onclick="dlT()">Trades (CSV)</button><button onclick="dlL()">Leads (CSV)</button></div>
+<div style="margin-top:12px"><label class="mu">Restore from backup</label><br><input type="file" accept=".json" onchange="restore(this)"></div><div id="rm" class="mu"></div></div>
+<div class="card"><h2>Coming next</h2><div class="mu">Business CRM, finance, skills and habits are planned for later stages.</div></div>`}
+function dl(k){let c,n,m;if(k==="json"){c=JSON.stringify(S,null,1);n="ovesh-backup.json";m="application/json"}
+else{const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';c="date,time,task,status,reasons,minutes_wasted,what_happened,next_action\n"+S.tasks.map(t=>[t.date,t.time,t.title,t.status,(t.reasons||[]).join("; "),t.wasted,t.what,t.next].map(q).join(",")).join("\n");n="ovesh-tasks.csv";m="text/csv"}
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:m}));a.download=n;a.click()}
+const SESS=["Asian","London","New York","Other"],STRAT=["Asian Range","Liquidity sweep","Order Block","Fair Value Gap","Breaker Block","Mitigation Block","ICT","SMT divergence","Other"],EMO=["Calm","Fearful","FOMO","Revenge trading","Overconfident","Hesitant","Impatient","Disciplined"],VIO=[["moved","Moved stop loss"],["lot","Increased lot size emotionally"],["imp","Took an impulsive entry"],["early","Closed early"],["over","Overtraded"]];
+const sum=a=>a.reduce((x,y)=>x+y,0),net=t=>(t.gross||0)-(t.comm||0)+(t.swap||0),rm=t=>t.risk>0?net(t)/t.risk:null,ok=t=>t.setup&&t.riskr&&!VIO.some(v=>t[v[0]]);
+const fm=n=>(n>0?"+":"")+n.toFixed(2),srt=L=>[...L].sort((a,b)=>(a.date+(a.tin||"")).localeCompare(b.date+(b.tin||"")));
+const nv=id=>{const v=$("#"+id).value;return v===""?null:+v},tv=id=>$("#"+id).value.trim();
+function fld(id,l,type,v){return `<label class="mu" style="flex:1;min-width:120px">${l}<input id="${id}" type="${type||"number"}" ${type?"":'step="any"'} value="${v??""}" style="width:100%"></label>`}
+function sel(id,l,a){return `<label class="mu" style="flex:1;min-width:120px">${l}<select id="${id}" style="width:100%">${a.map(x=>`<option>${x}</option>`).join("")}</select></label>`}
+function tradeForm(){modal(`<h2>Log trade</h2><div class="row">${fld("ii","Instrument","text","XAUUSD")}${sel("side","Side",["Buy","Sell"])}${fld("date","Date","date",today())}${sel("tz","Timezone",["Asia/Kolkata","UTC","Europe/London","America/New_York"])}${fld("tin","Entry time","time")}${fld("tout","Exit time","time")}${sel("sess","Session",SESS)}${fld("ent","Entry price")}${fld("sl","Stop loss")}${fld("tp","Take profit")}${fld("ex","Exit price")}${fld("lots","Position size (lots)")}${fld("bal","Account balance")}${fld("risk","Risk amount (auto for XAUUSD)")}${fld("comm","Commission (cost)")}${fld("swap","Swap (+/−)")}${fld("gross","Gross P/L (auto for XAUUSD)")}</div>
+<h2 style="margin-top:12px">Setup</h2>${STRAT.map(s=>`<label class="ck"><input type="checkbox" name="st" value="${s}">${s}</label>`).join("")}
+<div class="row" style="margin-top:8px">${fld("htf","Higher-timeframe bias","text")}${fld("ltf","Lower-timeframe confirmation","text")}${fld("ec","Entry confirmation","text")}${fld("slr","Stop-loss reasoning","text")}${fld("exr","Exit reasoning","text")}</div>
+<label class="ck"><input type="checkbox" id="liq">Liquidity taken</label><label class="ck"><input type="checkbox" id="dsp">Displacement confirmed</label>
+<h2 style="margin-top:12px">Psychology and rules</h2><div class="row">${sel("eb","Emotion before",EMO)}${sel("ea","Emotion after",EMO)}</div>
+<label class="ck"><input type="checkbox" id="setup" checked>Followed setup rules</label><label class="ck"><input type="checkbox" id="riskr" checked>Followed risk rules</label><div class="mu" style="margin-top:6px">Did any of these happen?</div>${VIO.map(v=>`<label class="ck"><input type="checkbox" id="${v[0]}">${v[1]}</label>`).join("")}
+<h2 style="margin-top:12px">Review</h2><textarea id="r1" placeholder="What did I do correctly?"></textarea><textarea id="r2" placeholder="What did I do incorrectly?"></textarea><textarea id="r3" placeholder="What will I improve next time?"></textarea>
+<label class="mu">Screenshots (before, entry, exit)<input id="im" type="file" accept="image/*" multiple style="width:100%"></label>
+<div id="er" class="mu" style="color:var(--rd);border:0"></div><div class="row" style="margin-top:10px"><button class="pri" onclick="saveTrade()">Save trade</button><button onclick="close_()">Cancel</button></div>`)}
+const readImg=f=>new Promise(r=>{const fr=new FileReader();fr.onerror=()=>r(null);fr.onload=()=>{const i=new Image();i.onerror=()=>r(null);i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.6))};i.src=fr.result};fr.readAsDataURL(f)});
+async function saveTrade(){const e=m=>{$("#er").textContent=m},side=$("#side").value,ent=nv("ent"),ex=nv("ex"),sl=nv("sl"),lots=nv("lots"),date=$("#date").value,ii=tv("ii").toUpperCase()||"XAUUSD",gold=ii==="XAUUSD";
+if(!date||ent==null||ex==null)return e("Date, entry price and exit price are required.");
+let gross=nv("gross"),risk=nv("risk");
+if(gross==null){if(gold&&lots)gross=+((side==="Buy"?ex-ent:ent-ex)*100*lots).toFixed(2);else return e("Enter gross P/L (it is automatic only for XAUUSD with a lot size).")}
+if(risk==null&&gold&&lots&&sl!=null)risk=+(Math.abs(ent-sl)*100*lots).toFixed(2);
+const imgs=[];for(const f of $("#im").files)imgs.push(await readImg(f));
+S.trades.push(Object.assign({id:uid(),ins:ii,side,date,tz:$("#tz").value,tin:$("#tin").value,tout:$("#tout").value,sess:$("#sess").value,ent,sl,tp:nv("tp"),ex,lots,bal:nv("bal"),risk,comm:nv("comm")||0,swap:nv("swap")||0,gross,strats:[...document.querySelectorAll("#mb input[name=st]:checked")].map(x=>x.value),htf:tv("htf"),ltf:tv("ltf"),ec:tv("ec"),slr:tv("slr"),exr:tv("exr"),liq:$("#liq").checked,dsp:$("#dsp").checked,eb:$("#eb").value,ea:$("#ea").value,setup:$("#setup").checked,riskr:$("#riskr").checked,r1:tv("r1"),r2:tv("r2"),r3:tv("r3"),imgs:imgs.filter(Boolean)},Object.fromEntries(VIO.map(v=>[v[0],$("#"+v[0]).checked]))));
+try{localStorage.setItem("ovesh_os",JSON.stringify(S))}catch(x){S.trades.pop();return e("Storage is full or unavailable. Try fewer or smaller screenshots, or download a backup and clear old trades.")}
+close_();render()}
+function delT(id){if(conf!==id){conf=id;render();return}S.trades=S.trades.filter(x=>x.id!==id);conf=null;save();render()}
+function showImg(id,i){const t=S.trades.find(x=>x.id===id);if(t)modal(`<img src="${t.imgs[i]}" alt="Trade screenshot" style="width:100%;border-radius:10px"><button style="margin-top:10px" onclick="close_()">Close</button>`)}
+function trades(){const L=srt(S.trades);let h=`<div class="row sp" style="margin-bottom:12px"><h1>Trades</h1><button class="pri" onclick="tradeForm()">+ Log trade</button></div>`;
+if(!L.length)return h+`<div class="card mu">No trades logged yet. Log your first trade to see win rate, profit factor, drawdown and an equity curve. Figures use the account currency you enter (1 lot of XAUUSD = 100 oz for auto P/L).</div>`;
+const nets=L.map(net),W=nets.filter(x=>x>0),Ls=nets.filter(x=>x<0),gp=sum(W),gl=-sum(Ls),R=L.map(rm).filter(x=>x!=null),n=L.length;
+let eq=0,pk=0,dd=0;const cv=[0];nets.forEach(x=>{eq+=x;cv.push(eq);pk=Math.max(pk,eq);dd=Math.max(dd,pk-eq)});
+const adh=L.filter(ok).length,wb=L.filter((t,i)=>nets[i]>0&&!ok(t)).length;
+const card=(a,b)=>`<div class="card" style="flex:1;min-width:120px;margin:0"><div class="mu">${a}</div><b style="font-size:18px">${b}</b></div>`;
+const mx=Math.max(...cv),mn=Math.min(...cv),rg=(mx-mn)||1,pts=cv.map((v,i)=>(i/(cv.length-1||1)*300).toFixed(1)+","+(95-(v-mn)/rg*90).toFixed(1)).join(" ");
+const grp=(t,fn)=>{const m={};L.forEach(x=>[].concat(fn(x)).filter(Boolean).forEach(k=>{const o=m[k]=m[k]||{n:0,net:0,w:0};o.n++;o.net+=net(x);if(net(x)>0)o.w++}));const e=Object.entries(m);return e.length?`<div class="card"><h2>${t}</h2>${e.map(([k,o])=>`<div class="row sp"><span>${esc(k)}</span><span class="mu">${o.n} trades · ${pct(o.w,o.n)}% win · <b style="color:${o.net>=0?"var(--ac)":"var(--rd)"}">${fm(o.net)}</b></span></div>`).join("")}</div>`:""};
+h+=`<div class="row" style="margin-bottom:12px">${card("Net P/L",fm(eq))}${card("Win rate",pct(W.length,n)+"%")}${card("Profit factor",gl?(gp/gl).toFixed(2):gp?"∞":"n/a")}${card("Trades",n+" ("+W.length+"W / "+Ls.length+"L / "+(n-W.length-Ls.length)+"BE)")}${card("Avg win / loss",(W.length?fm(gp/W.length):"n/a")+" / "+(Ls.length?fm(-gl/Ls.length):"n/a"))}${card("Avg R",R.length?fm(sum(R)/R.length)+"R":"n/a")}${card("Max drawdown",dd.toFixed(2))}${card("Rule adherence",pct(adh,n)+"%")}</div>`;
+if(wb)h+=`<div class="card ins">${wb} winning trade${wb>1?"s":""} broke your rules. A win that breaks the plan is not a good trade.</div>`;
+h+=`<div class="card"><h2>Equity curve</h2><svg viewBox="0 0 300 100" style="width:100%" role="img" aria-label="Equity curve"><polyline points="${pts}" fill="none" stroke="#00FF9C" stroke-width="2" pathLength="1" style="filter:drop-shadow(0 0 4px #00FF9C);stroke-dasharray:1;animation:draw 1.2s ease-out both"/></svg></div>`;
+h+=grp("By session",t=>t.sess)+grp("By strategy",t=>t.strats)+grp("By instrument",t=>t.ins)+grp("By emotion before",t=>t.eb)+grp("By month",t=>t.date.slice(0,7));
+h+=`<h2>History</h2>`+L.slice().reverse().map(t=>{const x=net(t),r=rm(t);return `<div class="card"><div class="row sp"><b>${esc(t.ins)} ${t.side}</b><b style="color:${x>=0?"var(--ac)":"var(--rd)"}">${fm(x)}${r!=null?" · "+fm(r)+"R":""}</b></div><div class="mu">${t.date} ${t.tin||""} · ${t.sess}${t.strats.length?" · "+t.strats.map(esc).join(", "):""}</div><div class="row" style="margin-top:4px"><span class="tag ${ok(t)?"s-done":"s-miss"}">${ok(t)?"Rules followed":"Rule break"}</span><span class="tag">${esc(t.eb)} → ${esc(t.ea)}</span></div>${t.r3?`<div class="mu" style="margin-top:4px">Improve: ${esc(t.r3)}</div>`:""}<div class="row" style="margin-top:6px">${t.imgs.map((s,i)=>`<img src="${s}" alt="Screenshot ${i+1}" onclick="showImg('${t.id}',${i})" style="height:48px;border-radius:6px">`).join("")}<button class="sm ${conf===t.id?"s-miss":""}" onclick="delT('${t.id}')">${conf===t.id?"Sure? Tap again":"Delete"}</button></div></div>`}).join("");
+return h}
+function dlT(){const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';const c="date,entry_time,exit_time,timezone,instrument,side,session,entry,stop_loss,take_profit,exit,lots,risk,commission,swap,gross_pl,net_pl,r_multiple,strategies,emotion_before,emotion_after,rules_followed\n"+srt(S.trades).map(t=>[t.date,t.tin,t.tout,t.tz,t.ins,t.side,t.sess,t.ent,t.sl,t.tp,t.ex,t.lots,t.risk,t.comm,t.swap,t.gross,net(t).toFixed(2),rm(t)==null?"":rm(t).toFixed(2),t.strats.join("; "),t.eb,t.ea,ok(t)?"yes":"no"].map(q).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="ovesh-trades.csv";a.click()}
+let cY=new Date().getFullYear(),cM=new Date().getMonth(),csel=today(),pv="home";
+const pad=n=>String(n).padStart(2,"0"),RF=[["acc","What did I accomplish today?"],["waste","What wasted my time?"],["dist","What was my biggest distraction?"],["learn","What did I learn?"],["imp","What should I improve tomorrow?"]];
+function mv(d){cM+=d;if(cM<0){cM=11;cY--}if(cM>11){cM=0;cY++}render()}
+function goToday(){cY=new Date().getFullYear();cM=new Date().getMonth();selD(today())}
+function selD(ds){csel=ds;render();const e=$("#dv");if(e)e.scrollIntoView({behavior:"smooth"})}
+function saveRf(){const o={at:today()};RF.forEach(([k])=>o[k]=$("#rf_"+k).value.trim());if(RF.some(([k])=>o[k]))S.refl[csel]=o;else delete S.refl[csel];save();render()}
+function missPanel(L){const M=L.filter(t=>t.status==="miss");if(!M.length)return "";return `<div class="card mp"><h2 style="color:var(--rd)">Why this day was missed</h2>${M.map(t=>`<div class="mpi"><div class="row sp"><b>${esc(t.title)}</b><button class="sm" onclick="setS('${t.id}','miss')">Edit</button></div><div class="row" style="margin-top:6px">${(t.reasons||[]).length?t.reasons.map(r=>`<span class="tag s-miss">${esc(r)}</span>`).join(""):`<span class="mu">No reason recorded yet.</span>`}</div>${t.wasted?`<div class="mu" style="margin-top:6px">⏱ ${t.wasted} min lost</div>`:""}${t.what?`<div style="margin-top:6px"><span class="mu">What happened:</span> ${esc(t.what)}</div>`:""}${t.hard?`<div style="margin-top:4px"><span class="mu">Hardest part:</span> ${esc(t.hard)}</div>`:""}${t.prevent?`<div style="margin-top:4px"><span class="mu">What would prevent it:</span> ${esc(t.prevent)}</div>`:""}${t.next?`<div style="margin-top:4px"><span class="mu">Next action:</span> ${esc(t.next)}</div>`:""}</div>`).join("")}</div>`}
+function cal(){const by={};S.tasks.forEach(t=>(by[t.date]=by[t.date]||[]).push(t));
+const off=(new Date(cY,cM,1).getDay()+6)%7,dim=new Date(cY,cM+1,0).getDate(),tdy=today(),DC={done:"#00FF9C",miss:"#FF4D5A",part:"#FFB547",res:"#a78bfa",pend:"#8b9199"};
+let cells="";for(let i=0;i<off;i++)cells+="<span></span>";
+for(let d=1;d<=dim;d++){const ds=cY+"-"+pad(cM+1)+"-"+pad(d),L=by[ds]||[],st=k=>L.some(t=>t.status===k);
+const bg=!L.length?"#1b1e22":st("miss")?"#f8717122":L.every(t=>t.status==="done")?"#10b98128":st("part")?"#fbbf2422":"#1b1e22";
+cells+=`<button class="cd" style="background:${ds===csel?"#3b82f633":bg};border:${ds===csel?"2px solid #3b82f6":ds===tdy?"1px solid var(--ac)":"1px solid var(--bd)"};${L.length?"":"color:var(--mu)"}" onclick="selD('${ds}')" aria-label="${ds}"><span style="${ds===tdy?"font-weight:700;color:var(--ac)":""}">${d}</span><span class="row" style="gap:2px;min-height:6px;justify-content:center">${Object.keys(DC).filter(st).map(k=>`<i class="dt" style="background:${DC[k]}"></i>`).join("")}</span></button>`}
+let h=`<div class="row sp" style="margin-bottom:10px"><button onclick="mv(-1)" aria-label="Previous month">‹</button><div class="row"><b style="font-size:17px">${new Date(cY,cM,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"})}</b><button class="sm" onclick="goToday()">Today</button></div><button onclick="mv(1)" aria-label="Next month">›</button></div>
+<div class="cg mu" style="text-align:center;margin-bottom:4px">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cg">${cells}</div>
+<div class="mu" style="margin-top:8px">${[["done","Done"],["miss","Missed"],["part","Partial"],["res","Rescheduled"],["pend","Pending"]].map(([k,l])=>`<span style="margin-right:10px"><i class="dt" style="background:${DC[k]}"></i> ${l}</span>`).join("")}<span><i class="dt" style="background:#3b82f6"></i> Selected</span></div>`;
+const L=by[csel]||[],c=k=>L.filter(t=>t.status===k).length,R=S.refl[csel]||{};
+h+=`<div id="dv" style="margin-top:14px"><div class="row sp"><h2 style="margin:0;color:var(--tx)">${new Date(csel+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h2><button class="pri sm" onclick="addT('${csel}')">+ Add task</button></div>
+<div class="mu" style="margin:6px 0 10px">${L.length} scheduled · ${c("done")} completed · ${c("miss")} missed · ${c("part")} partial · ${c("pend")} pending${c("res")?" · "+c("res")+" rescheduled":""}</div>
+${missPanel(L)}${L.length?tl(L):`<div class="card mu">No tasks on this date. Tap “Add task” to schedule one.</div>`}
+<div class="card"><h2>Daily reflection</h2>${RF.map(([k,q])=>`<textarea id="rf_${k}" placeholder="${q}" style="margin-bottom:6px">${esc(R[k])}</textarea>`).join("")}<button class="pri" onclick="saveRf()">Save reflection</button>${R.at?`<span class="mu"> Saved ${R.at}</span>`:""}</div></div>`;
+const mp=cY+"-"+pad(cM+1),M=S.tasks.filter(t=>t.date.startsWith(mp)),sc=M.filter(t=>t.status!=="res");
+h+=`<div class="card"><h2>Month summary</h2>`;
+if(!M.length)h+=`<div class="mu">No tasks recorded this month yet.</div>`;
+else{const dn=M.filter(t=>t.status==="done"),ms=M.filter(t=>t.status==="miss"),rr=tally(ms.flatMap(t=>t.reasons||[])),dm={};
+M.filter(t=>t.status!=="res"&&t.status!=="pend").forEach(t=>{const o=dm[t.date]=dm[t.date]||{n:0,d:0};o.n++;if(t.status==="done")o.d++});
+const de=Object.entries(dm).map(([k,o])=>[k,o.d/o.n]).sort((a,b)=>b[1]-a[1]),f=x=>x?x[0]+" ("+Math.round(x[1]*100)+"% done)":"";
+h+=[`Completion rate: ${pct(dn.length,sc.length)}% (${dn.length} of ${sc.length} scheduled, excluding rescheduled)`,`Completed: ${dn.length} · Missed: ${ms.length} · Rescheduled: ${M.length-sc.length}`,`Most common missed reason: ${rr.length?esc(rr[0][0])+" ("+rr[0][1]+")":"none recorded"}`,`Most productive day: ${de.length>1?f(de[0]):"not enough data"}`,`Least productive day: ${de.length>1?f(de[de.length-1]):"not enough data"}`].map(x=>`<div class="ins">${x}</div>`).join("")}
+const s0=new Date();s0.setDate(s0.getDate()-((s0.getDay()+6)%7)-77);let hm="";
+for(let i=0;i<84;i++){const x=new Date(s0);x.setDate(x.getDate()+i);const ds=iso(x),n=(by[ds]||[]).filter(t=>t.status==="done").length;hm+=`<i class="hm" title="${ds}: ${n} done" style="background:${ds>tdy?"transparent":n?`rgba(16,185,129,${Math.min(1,.3+.2*n)})`:"#1f2226"}"></i>`}
+return h+`</div><div class="card"><h2>Heatmap · last 12 weeks</h2><div class="hmg" role="img" aria-label="Completed tasks per day">${hm}</div><div class="mu" style="margin-top:6px">Brighter green = more tasks completed that day.</div></div>`}
+const LS=["New prospect","Contacted","Interested","Follow-up required","Meeting scheduled","Negotiation","Won","Lost"],PS=["Not claimed","Claimed","Needs optimisation","Optimised"],SV=["Google Business Profile optimisation","Website development","Digital services","Other"],DS=["Not started","In progress","Delivered"];
+const sv=(id,l,a,v)=>`<label class="mu" style="flex:1;min-width:130px">${l}<select id="${id}" style="width:100%">${a.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select></label>`,opn=l=>l.stage!=="Won"&&l.stage!=="Lost";
+function leadForm(id){const L=S.leads.find(x=>x.id===id)||{};modal(`<h2>${id?"Edit lead":"New lead"}</h2><div class="row">${fld("lb","Business name","text",esc(L.biz))}${fld("lo","Owner name","text",esc(L.own))}${fld("lp","Phone","tel",esc(L.ph))}${fld("lc","City","text",esc(L.city))}${fld("lk","Business category","text",esc(L.cat))}${fld("lw","Website","text",esc(L.web))}${fld("lm","Google Maps link","text",esc(L.map))}${sv("lpf","Profile status",PS,L.prof)}${fld("ldc","Date contacted","date",L.dc)}${fld("lfu","Next follow-up","date",L.fu)}${sv("lsv","Potential service",SV,L.svc)}${fld("lv","Estimated deal value (₹)","number",L.val)}${sv("lst","Stage",LS,L.stage)}</div><textarea id="ln" placeholder="Notes" style="margin-top:8px">${esc(L.notes)}</textarea><div id="er" class="mu" style="color:var(--rd);border:0"></div><div class="row" style="margin-top:10px"><button class="pri" onclick="saveLead('${id||""}')">Save</button><button onclick="close_()">Cancel</button></div>`)}
+function ensureClient(L){if(!S.clients.some(c=>c.lead===L.id)){S.clients.push({id:uid(),lead:L.id,name:L.biz,ph:L.ph,svc:L.svc,start:today(),monthly:0,oneoff:L.val||0,renew:"",deliv:"Not started",out:0,notes:""});toast("Client created — add payment details")}}
+function saveLead(id){const biz=tv("lb");if(!biz){$("#er").textContent="Business name is required.";return}
+const o={biz,own:tv("lo"),ph:tv("lp"),city:tv("lc"),cat:tv("lk"),web:tv("lw"),map:tv("lm"),prof:$("#lpf").value,dc:$("#ldc").value,fu:$("#lfu").value,svc:$("#lsv").value,val:nv("lv")||0,stage:$("#lst").value,notes:tv("ln")};
+let L=S.leads.find(x=>x.id===id);if(L)Object.assign(L,o);else{L=Object.assign({id:uid(),created:today()},o);S.leads.push(L)}
+if(L.stage==="Won")ensureClient(L);save();close_();render()}
+function mvL(id,s){const L=S.leads.find(x=>x.id===id);if(!L)return;L.stage=s;if(s==="Won")ensureClient(L);save();render()}
+function delL(id){if(conf!==id){conf=id;render();return}S.leads=S.leads.filter(x=>x.id!==id);conf=null;save();render()}
+function clientForm(id){const C=S.clients.find(x=>x.id===id)||{};modal(`<h2>${id?"Edit client":"New client"}</h2><div class="row">${fld("cn","Client / business","text",esc(C.name))}${sv("cv","Service purchased",SV,C.svc)}${fld("cs","Project start date","date",C.start||today())}${fld("cm","Monthly payment (₹)","number",C.monthly)}${fld("co","One-time fee (₹)","number",C.oneoff)}${fld("cr","Renewal date","date",C.renew)}${sv("cdv","Delivery status",DS,C.deliv)}${fld("cou","Outstanding payment (₹)","number",C.out)}</div><textarea id="cnt" placeholder="Client notes" style="margin-top:8px">${esc(C.notes)}</textarea><div id="er" class="mu" style="color:var(--rd);border:0"></div><div class="row" style="margin-top:10px"><button class="pri" onclick="saveClient('${id||""}')">Save</button><button onclick="close_()">Cancel</button></div>`)}
+function saveClient(id){const name=tv("cn");if(!name){$("#er").textContent="Client name is required.";return}
+const o={name,svc:$("#cv").value,start:$("#cs").value,monthly:nv("cm")||0,oneoff:nv("co")||0,renew:$("#cr").value,deliv:$("#cdv").value,out:nv("cou")||0,notes:tv("cnt")};
+const C=S.clients.find(x=>x.id===id);if(C)Object.assign(C,o);else S.clients.push(Object.assign({id:uid()},o));save();close_();render()}
+function setDel(id,v){const C=S.clients.find(x=>x.id===id);if(C){C.deliv=v;save();render()}}
+function delC(id){if(conf!==id){conf=id;render();return}S.clients=S.clients.filter(x=>x.id!==id);conf=null;save();render()}
+function ll(){const q=(window.lq||"").toLowerCase(),f=window.lf||"",td=today();
+const L=S.leads.filter(l=>(!f||l.stage===f)&&[l.biz,l.own,l.city,l.cat].join(" ").toLowerCase().includes(q)).sort((a,b)=>(a.fu||"9").localeCompare(b.fu||"9"));
+return L.length?L.map(l=>`<div class="card"><div class="row sp"><b>${esc(l.biz)}</b><select class="sm" onchange="mvL('${l.id}',this.value)">${LS.map(s=>`<option ${s===l.stage?"selected":""}>${s}</option>`).join("")}</select></div><div class="mu">${[l.own,l.city,l.cat].filter(Boolean).map(esc).join(" · ")}${l.ph?` · <a href="tel:${esc(l.ph)}" style="color:var(--ac)">${esc(l.ph)}</a>`:""}</div><div class="mu">${esc(l.svc)} · ${inr(l.val)}${l.prof?" · Profile: "+esc(l.prof):""}</div>${l.fu?`<div class="mu" style="${opn(l)&&l.fu<=td?"color:var(--rd)":""}">Follow-up: ${l.fu}</div>`:""}${l.notes?`<div class="mu">${esc(l.notes)}</div>`:""}<div class="row" style="margin-top:8px"><button class="sm" onclick="leadForm('${l.id}')">Edit</button><button class="sm ${conf===l.id?"s-miss":""}" onclick="delL('${l.id}')">${conf===l.id?"Sure? Tap again":"Delete"}</button></div></div>`).join(""):`<div class="card mu">${S.leads.length?"No leads match.":"No leads yet. Tap “+ Lead” to add your first prospect."}</div>`}
+function crm(){const Ls=S.leads,Cs=S.clients,td=today();
+const due=Ls.filter(l=>opn(l)&&l.fu&&l.fu<=td).sort((a,b)=>a.fu.localeCompare(b.fu)),ren=Cs.filter(c=>c.renew&&c.renew<=iso(Date.now()+14*864e5)),won=Ls.filter(l=>l.stage==="Won").length,lost=Ls.filter(l=>l.stage==="Lost"),mx=Math.max(1,...LS.map(s=>Ls.filter(l=>l.stage===s).length));
+const kt=(a,b)=>`<div class="card"><div class="mu" style="font-size:11px;letter-spacing:.1em">${a}</div><div class="big" style="font-size:20px">${b}</div></div>`;
+let h=`<div class="row sp" style="margin-bottom:12px"><h1>Business</h1><div class="row"><button class="pri" onclick="leadForm()">+ Lead</button><button onclick="clientForm()">+ Client</button></div></div>`;
+if(due.length||ren.length)h+=`<div class="card"><h2>Reminders</h2>${due.map(l=>`<div class="row sp" style="margin-bottom:6px"><span>${esc(l.biz)} <span class="mu">follow-up ${l.fu}</span></span><button class="sm" onclick="leadForm('${l.id}')">Open</button></div>`).join("")}${ren.map(c=>`<div class="row sp" style="margin-bottom:6px"><span>${esc(c.name)} <span class="mu">renewal ${c.renew}</span></span><button class="sm" onclick="clientForm('${c.id}')">Open</button></div>`).join("")}</div>`;
+h+=`<div class="grid2">${kt("LEADS",Ls.length)}${kt("CONVERSION",Ls.length?pct(won,Ls.length)+"%":"—")}${kt("CLIENTS",Cs.length)}${kt("MRR",inr(sum(Cs.map(c=>c.monthly||0))))}${kt("ONE-TIME REVENUE",inr(sum(Cs.map(c=>c.oneoff||0))))}${kt("OUTSTANDING",inr(sum(Cs.map(c=>c.out||0))))}${kt("PIPELINE VALUE",inr(sum(Ls.filter(opn).map(l=>l.val||0))))}${kt("LOST DEALS",lost.length+" · "+inr(sum(lost.map(l=>l.val||0))))}</div>
+<div class="mu" style="margin:-4px 0 12px;font-size:12px">Conversion = won leads ÷ all leads. Pipeline value uses your estimated deal values.</div>
+<div class="card"><h2>Pipeline</h2>${LS.map(s=>{const n=Ls.filter(l=>l.stage===s).length;return `<div class="row sp"><span>${s}</span><span class="mu">${n} · ${inr(sum(Ls.filter(l=>l.stage===s).map(l=>l.val||0)))}</span></div><div class="bar"><i style="width:${pct(n,mx)}%"></i></div>`}).join("")}</div>
+<h2>Leads</h2><div class="row" style="margin-bottom:10px"><input placeholder="Search leads" value="${esc(window.lq||"")}" oninput="window.lq=this.value;$('#ll').innerHTML=ll()" style="flex:1"><select onchange="window.lf=this.value;$('#ll').innerHTML=ll()"><option value="">All stages</option>${LS.map(s=>`<option ${window.lf===s?"selected":""}>${s}</option>`).join("")}</select></div><div id="ll">${ll()}</div>
+<h2 style="margin-top:16px">Clients</h2>`;
+h+=Cs.length?Cs.map(c=>`<div class="card"><div class="row sp"><b>${esc(c.name)}</b><select class="sm" onchange="setDel('${c.id}',this.value)">${DS.map(s=>`<option ${s===c.deliv?"selected":""}>${s}</option>`).join("")}</select></div><div class="mu">${esc(c.svc)} · started ${c.start||"—"}</div><div class="mu">Monthly ${inr(c.monthly)} · One-time ${inr(c.oneoff)} · Outstanding ${inr(c.out)}</div>${c.renew?`<div class="mu">Renewal: ${c.renew}</div>`:""}${c.notes?`<div class="mu">${esc(c.notes)}</div>`:""}<div class="row" style="margin-top:8px"><button class="sm" onclick="clientForm('${c.id}')">Edit</button><button class="sm ${conf===c.id?"s-miss":""}" onclick="delC('${c.id}')">${conf===c.id?"Sure? Tap again":"Delete"}</button></div></div>`).join(""):`<div class="card mu">No clients yet. Moving a lead to Won creates one automatically.</div>`;
+return h}
+function dlL(){const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';const c="business,owner,phone,city,category,website,maps,profile_status,contacted,next_followup,service,value,stage,notes\n"+S.leads.map(l=>[l.biz,l.own,l.ph,l.city,l.cat,l.web,l.map,l.prof,l.dc,l.fu,l.svc,l.val,l.stage,l.notes].map(q).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="ovesh-leads.csv";a.click()}
+function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tasks))throw 0;S=Object.assign({tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[]},d);save();$("#rm").textContent="Restored.";}catch(e){$("#rm").textContent="That file is not a valid backup."}};r.readAsText(f)}
+render();
+</script></body></html>

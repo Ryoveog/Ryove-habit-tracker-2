@@ -296,4 +296,38 @@ return h}
 function dlL(){const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';const c="business,owner,phone,city,category,website,maps,profile_status,contacted,next_followup,service,value,stage,notes\n"+S.leads.map(l=>[l.biz,l.own,l.ph,l.city,l.cat,l.web,l.map,l.prof,l.dc,l.fu,l.svc,l.val,l.stage,l.notes].map(q).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="ovesh-leads.csv";a.click()}
 function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tasks))throw 0;S=Object.assign({tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[]},d);save();$("#rm").textContent="Restored.";}catch(e){$("#rm").textContent="That file is not a valid backup."}};r.readAsText(f)}
 render();
+</script><div id="auth" style="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:30"><button id="loginBtn" class="sm">Continue with Google</button></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDMsSAomBCxngZ3Qq5p2donEnUZ72hwtcs",
+    authDomain: "ovesh-os.firebaseapp.com",
+    projectId: "ovesh-os",
+    storageBucket: "ovesh-os.firebasestorage.app",
+    messagingSenderId: "681204030713",
+    appId: "1:681204030713:web:27561ff02becb2b3fa5628",
+    measurementId: "G-DCZYTGCJ92"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const btn = document.getElementById("loginBtn");
+
+  btn.onclick = async () => {
+    try {
+      if (auth.currentUser) await signOut(auth);
+      else await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      alert("Login error: " + e.code);
+    }
+  };
+
+  onAuthStateChanged(auth, (u) => {
+    btn.textContent = u
+      ? "Logout (" + (u.displayName || "").split(" ")[0] + ")"
+      : "Continue with Google";
+  });
 </script></body></html>

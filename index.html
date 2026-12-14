@@ -330,4 +330,68 @@ render();
       ? "Logout (" + (u.displayName || "").split(" ")[0] + ")"
       : "Continue with Google";
   });
+</script><script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const auth = getAuth(getApp());
+  const db = getFirestore(getApp());
+  let uid = null, ready = false, timer = null;
+
+  const push = async () => {
+    try {
+      const copy = { ...S, trades: (S.trades || []).map(t => ({ ...t, imgs: [] })) };
+      await setDoc(doc(db, "users", uid), { data: JSON.stringify(copy), updated: Date.now() });
+    } catch (e) { toast("Cloud sync failed", 1); }
+  };
+  const queue = () => { clearTimeout(timer); timer = setTimeout(push, 1500); };
+
+  const origSet = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) {
+    origSet.call(this, k, v);
+    if (k === "ovesh_os" && uid && ready) queue();
+  };
+
+  const byId = (a, b) => {
+    const m = new Map();
+    (a || []).forEach(x => m.set(x.id, x));
+    (b || []).forEach(x => m.set(x.id, x));
+    return [...m.values()];
+  };
+
+  onAuthStateChanged(auth, async (u) => {
+    ready = false;
+    uid = u ? u.uid : null;
+    if (!u) return;
+    try {
+      const snap = await getDoc(doc(db, "users", u.uid));
+      if (snap.exists()) {
+        const cloud = JSON.parse(snap.data().data);
+        const flag = "ovesh_synced_" + u.uid;
+        const seen = localStorage.getItem(flag);
+        const imgs = new Map((S.trades || []).map(t => [t.id, t.imgs || []]));
+        const next = { ...S, ...cloud };
+        if (!seen) {
+          ["tasks", "trades", "leads", "clients"].forEach(k => { next[k] = byId(S[k], cloud[k]); });
+          next.refl = { ...(S.refl || {}), ...(cloud.refl || {}) };
+          next.reviews = byId(S.reviews, cloud.reviews);
+        }
+        next.trades = (next.trades || []).map(t => ({ ...t, imgs: imgs.get(t.id) || t.imgs || [] }));
+        S = next;
+        origSet.call(localStorage, "ovesh_os", JSON.stringify(S));
+        origSet.call(localStorage, flag, "1");
+        render();
+        ready = true;
+        if (!seen) push();
+      } else {
+        origSet.call(localStorage, "ovesh_synced_" + u.uid, "1");
+        ready = true;
+        await push();
+      }
+      toast("Cloud sync on");
+    } catch (e) {
+      toast("Cloud load failed", 1);
+    }
+  });
 </script></body></html>

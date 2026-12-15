@@ -330,68 +330,139 @@ render();
       ? "Logout (" + (u.displayName || "").split(" ")[0] + ")"
       : "Continue with Google";
   });
-</script><script type="module">
+</script>
+
+<script type="module">
   import { getApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, collection, query, where, getDocs, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
   const auth = getAuth(getApp());
   const db = getFirestore(getApp());
-  let uid = null, ready = false, timer = null;
+  const COLS = ["tasks", "trades", "leads", "clients", "reviews", "refl"];
+  const origSet = Storage.prototype.setItem;
+  let me = null, ready = false, timer = null, shadow = {}, chain = Promise.resolve();
+  const enqueue = f => (chain = chain.then(f).catch(() => {}));
 
-  const push = async () => {
+  const stable = o => JSON.stringify(o, (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  const H = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; };
+  const clean = (c, x) => { const o = { ...x }; if (c === "trades") delete o.imgs; return JSON.parse(JSON.stringify(o)); };
+  const keep = () => { try { origSet.call(localStorage, "ovesh_os", JSON.stringify(S)); } catch (e) {} };
+  const saveShadow = () => origSet.call(localStorage, "ovesh_sh_" + me, JSON.stringify(shadow));
+
+  const ensureIds = () => {
+    let ch = false;
+    (S.reviews || []).forEach(r => { if (!r.id) { r.id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); ch = true; } });
+    if (ch) keep();
+  };
+
+  const snapshot = () => {
+    const m = new Map();
+    ["tasks", "trades", "leads", "clients", "reviews"].forEach(c => (S[c] || []).forEach(x => { if (x && x.id) m.set(c + "/" + x.id, [c, x.id, clean(c, x)]); }));
+    Object.entries(S.refl || {}).forEach(([d, x]) => m.set("refl/" + d, ["refl", d, clean("refl", x)]));
+    return m;
+  };
+
+  const pushChanges = async () => {
+    if (!me) return;
+    ensureIds();
+    const cur = snapshot(), ch = [];
+    cur.forEach(([c, id, data], k) => { const h = H(stable(data)); if (shadow[k] !== h) ch.push({ k, c, id, data, h }); });
+    const gone = Object.keys(shadow).filter(k => !cur.has(k));
     try {
-      const copy = { ...S, trades: (S.trades || []).map(t => ({ ...t, imgs: [] })) };
-      await setDoc(doc(db, "users", uid), { data: JSON.stringify(copy), updated: Date.now() });
+      let b = writeBatch(db), n = 0;
+      const flush = async () => { if (n) { await b.commit(); b = writeBatch(db); n = 0; } };
+      for (const x of ch) { b.set(doc(db, "users", me, x.c, x.id), { ...x.data, u: serverTimestamp() }); if (++n >= 400) await flush(); }
+      for (const k of gone) { const i = k.indexOf("/"); b.set(doc(db, "users", me, k.slice(0, i), k.slice(i + 1)), { _del: true, u: serverTimestamp() }); if (++n >= 400) await flush(); }
+      b.set(doc(db, "users", me), { v: 2, goal: S.goal, income: S.income, data: deleteField(), u: serverTimestamp() }, { merge: true });
+      n++; await flush();
+      ch.forEach(x => { shadow[x.k] = x.h; });
+      gone.forEach(k => { delete shadow[k]; });
+      saveShadow();
     } catch (e) { toast("Cloud sync failed", 1); }
   };
-  const queue = () => { clearTimeout(timer); timer = setTimeout(push, 1500); };
 
-  const origSet = Storage.prototype.setItem;
+  const apply = (c, id, x) => {
+    const k = c + "/" + id;
+    if (x._del) {
+      const had = c === "refl" ? !!(S.refl && S.refl[id]) : (S[c] || []).some(t => t.id === id);
+      if (c === "refl") { if (S.refl) delete S.refl[id]; } else S[c] = (S[c] || []).filter(t => t.id !== id);
+      delete shadow[k];
+      return had;
+    }
+    delete x.u;
+    const h = H(stable(clean(c, x)));
+    if (shadow[k] === h) return false;
+    if (c === "refl") { S.refl = S.refl || {}; S.refl[id] = x; }
+    else {
+      const arr = S[c] = S[c] || [];
+      const i = arr.findIndex(t => t.id === id);
+      if (c === "trades") x.imgs = (i >= 0 && arr[i].imgs) || [];
+      if (i >= 0) arr[i] = x; else arr.push(x);
+    }
+    shadow[k] = h;
+    return true;
+  };
+
+  const pull = async () => {
+    const lk = "ovesh_last_" + me;
+    const last = +localStorage.getItem(lk) || 0;
+    let maxU = last, changed = false;
+    const ms = await getDoc(doc(db, "users", me));
+    if (ms.exists()) {
+      const m = ms.data();
+      if (m.goal != null && m.goal !== S.goal) { S.goal = m.goal; changed = true; }
+      if (m.income != null && m.income !== S.income) { S.income = m.income; changed = true; }
+    }
+    for (const c of COLS) {
+      const snap = await getDocs(query(collection(db, "users", me, c), where("u", ">=", Timestamp.fromMillis(last))));
+      snap.forEach(d => {
+        const x = d.data(), t = x.u && x.u.toMillis ? x.u.toMillis() : 0;
+        if (t > maxU) maxU = t;
+        if (apply(c, d.id, x)) changed = true;
+      });
+    }
+    origSet.call(localStorage, lk, String(maxU));
+    saveShadow();
+    if (changed) { keep(); render(); }
+  };
+
+  const migrate = (old) => {
+    ["tasks", "trades", "leads", "clients"].forEach(k => {
+      const mp = new Map();
+      (S[k] || []).forEach(x => mp.set(x.id, x));
+      (old[k] || []).forEach(x => { const l = mp.get(x.id); mp.set(x.id, k === "trades" ? { ...x, imgs: (l && l.imgs) || [] } : x); });
+      S[k] = [...mp.values()];
+    });
+    S.refl = { ...(S.refl || {}), ...(old.refl || {}) };
+    const seen = new Set((S.reviews || []).map(r => r.date + "|" + r.well + "|" + r.wrong));
+    (old.reviews || []).forEach(r => { const s = r.date + "|" + r.well + "|" + r.wrong; if (!seen.has(s)) { seen.add(s); (S.reviews = S.reviews || []).push(r); } });
+    if (old.goal) S.goal = old.goal;
+    if (old.income && !S.income) S.income = old.income;
+    keep(); render();
+  };
+
   Storage.prototype.setItem = function (k, v) {
     origSet.call(this, k, v);
-    if (k === "ovesh_os" && uid && ready) queue();
+    if (k === "ovesh_os" && me && ready) { clearTimeout(timer); timer = setTimeout(() => enqueue(pushChanges), 1500); }
   };
 
-  const byId = (a, b) => {
-    const m = new Map();
-    (a || []).forEach(x => m.set(x.id, x));
-    (b || []).forEach(x => m.set(x.id, x));
-    return [...m.values()];
-  };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && me && ready) enqueue(async () => { try { await pull(); await pushChanges(); } catch (e) {} });
+  });
 
-  onAuthStateChanged(auth, async (u) => {
-    ready = false;
-    uid = u ? u.uid : null;
+  onAuthStateChanged(auth, (u) => enqueue(async () => {
+    ready = false; me = u ? u.uid : null;
     if (!u) return;
     try {
-      const snap = await getDoc(doc(db, "users", u.uid));
-      if (snap.exists()) {
-        const cloud = JSON.parse(snap.data().data);
-        const flag = "ovesh_synced_" + u.uid;
-        const seen = localStorage.getItem(flag);
-        const imgs = new Map((S.trades || []).map(t => [t.id, t.imgs || []]));
-        const next = { ...S, ...cloud };
-        if (!seen) {
-          ["tasks", "trades", "leads", "clients"].forEach(k => { next[k] = byId(S[k], cloud[k]); });
-          next.refl = { ...(S.refl || {}), ...(cloud.refl || {}) };
-          next.reviews = byId(S.reviews, cloud.reviews);
-        }
-        next.trades = (next.trades || []).map(t => ({ ...t, imgs: imgs.get(t.id) || t.imgs || [] }));
-        S = next;
-        origSet.call(localStorage, "ovesh_os", JSON.stringify(S));
-        origSet.call(localStorage, flag, "1");
-        render();
-        ready = true;
-        if (!seen) push();
-      } else {
-        origSet.call(localStorage, "ovesh_synced_" + u.uid, "1");
-        ready = true;
-        await push();
-      }
+      shadow = JSON.parse(localStorage.getItem("ovesh_sh_" + me) || "{}");
+      const ms = await getDoc(doc(db, "users", me));
+      const m = ms.exists() ? ms.data() : null;
+      if (m && m.v === 2) await pull();
+      else if (m && m.data) migrate(JSON.parse(m.data));
+      await pushChanges();
+      ready = true;
       toast("Cloud sync on");
-    } catch (e) {
-      toast("Cloud load failed", 1);
-    }
-  });
+    } catch (e) { toast("Cloud load failed", 1); }
+  }));
 </script></body></html>

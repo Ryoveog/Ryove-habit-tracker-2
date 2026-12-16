@@ -79,7 +79,7 @@ nav button.on{background:rgba(0,255,156,.12)!important;border-radius:12px!import
 <script>
 const REASONS=["Tired after work","Played Free Fire","Spent time on social media","Girlfriend/social commitments","Procrastination","Didn’t know where to start","Too much workload","Forgot","Lack of motivation","Unexpected responsibilities","Other"];
 const ST={done:["Completed","s-done"],part:["Partially completed","s-part"],miss:["Missed","s-miss"],res:["Rescheduled","s-res"],pend:["Pending",""]};
-let S={tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[]},view="home",conf=null,bad=false;
+let S={tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[],routines:[]},view="home",conf=null,bad=false;
 try{const r=localStorage.getItem("ovesh_os");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){bad=true}
 const save=()=>{try{localStorage.setItem("ovesh_os",JSON.stringify(S));toast("Saved")}catch(e){bad=true;toast("Could not save",1)}};
 const $=s=>document.querySelector(s);
@@ -98,7 +98,7 @@ function close_(){$("#m").classList.remove("show")}
 $("#m").addEventListener("click",e=>{if(e.target.id==="m")close_()});
 function streak(){let n=0,d=new Date();const days=new Set(S.tasks.filter(t=>t.status==="done").map(t=>t.date));
 if(!days.has(iso(d)))d.setDate(d.getDate()-1);while(days.has(iso(d))){n++;d.setDate(d.getDate()-1)}return n}
-function render(){nav();bad&&0;$("#app").innerHTML=({home,tasks,trades,crm,cal,ins,data})[view]();if(pv!==view){window.scrollTo(0,0);pv=view;const a=$("#app");a.classList.remove("pg");void a.offsetWidth;a.classList.add("pg")}}
+function render(){genR();nav();bad&&0;$("#app").innerHTML=({home,tasks,trades,crm,cal,ins,data})[view]();if(pv!==view){window.scrollTo(0,0);pv=view;const a=$("#app");a.classList.remove("pg");void a.offsetWidth;a.classList.add("pg")}}
 let tt_;function toast(m,er){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}e.textContent=m;e.className="show"+(er?" er":"");clearTimeout(tt_);tt_=setTimeout(()=>e.className="",1800)}
 function home(){const h=new Date().getHours(),g=h<12?"GOOD MORNING":h<17?"GOOD AFTERNOON":"GOOD EVENING",t=S.tasks.filter(x=>x.date===today()),c=k=>t.filter(x=>x.status===k).length,p=pct(c("done"),t.length),T=S.trades,tn=sum(T.map(net));
 const wk=S.tasks.filter(x=>x.date>=iso(Date.now()-6*864e5)&&x.date<=today()),wd=wk.filter(x=>x.status==="done").length;
@@ -132,9 +132,36 @@ ${bad?`<div class="card s-miss">Browser storage is unavailable, so data will not
 function setInc(){const v=+$("#inc").value;if(isNaN(v)||v<0)return;S.income=v;save();render()}
 function addT(dd){modal(`<h2>New task</h2><input id="tt" placeholder="What needs doing?" style="width:100%;margin-bottom:8px">
 <div class="row"><input id="td" type="date" value="${dd||today()}"><input id="tm" type="time"></div><textarea id="tdsc" placeholder="Description (optional)" style="margin-top:8px"></textarea><div class="row" style="margin-top:8px"><select id="tcat">${["Business","Trading","Mechanical learning","Reading","Personal","Other"].map(c=>`<option>${c}</option>`).join("")}</select><select id="tpr"><option>Medium</option><option>High</option><option>Low</option></select><input id="tdur" type="number" min="0" placeholder="Minutes" style="width:100px"></div>
+<div class="row" style="margin-top:8px"><select id="trp" onchange="$('#rdays').style.display=this.value==='c'?'block':'none'"><option value="">No repeat</option><option value="d">Repeat every day</option><option value="w">Repeat Mon–Fri</option><option value="e">Repeat Sat–Sun</option><option value="c">Repeat custom days…</option></select></div>
+<div id="rdays" style="display:none;margin-top:6px">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=>`<label class="ck"><input type="checkbox" name="rd" value="${(i+1)%7}">${d}</label>`).join("")}</div>
 <div class="row" style="margin-top:12px"><button class="pri" onclick="saveT()">Save</button><button onclick="close_()">Cancel</button></div>`)}
 function saveT(){const title=$("#tt").value.trim();if(!title){$("#tt").style.borderColor="var(--rd)";return}
-S.tasks.push({id:uid(),title,date:$("#td").value||today(),time:$("#tm").value,status:"pend",desc:$("#tdsc").value.trim(),cat:$("#tcat").value,prio:$("#tpr").value,dur:+$("#tdur").value||0,created:today()});save();close_();render()}
+const rp=$("#trp").value,dt=$("#td").value||today(),base={title,time:$("#tm").value,desc:$("#tdsc").value.trim(),cat:$("#tcat").value,prio:$("#tpr").value,dur:+$("#tdur").value||0};
+if(rp){const days=rp==="d"?[0,1,2,3,4,5,6]:rp==="w"?[1,2,3,4,5]:rp==="e"?[0,6]:[...document.querySelectorAll("#mb input[name=rd]:checked")].map(x=>+x.value);
+if(!days.length){toast("Pick at least one day",1);return}
+const g=new Date(dt+"T00:00:00");g.setDate(g.getDate()-1);
+(S.routines=S.routines||[]).push({id:uid(),...base,days,start:dt,gen:iso(g)});genR()}
+else S.tasks.push({id:uid(),...base,date:dt,status:"pend",created:today()});
+save();close_();render()}
+const DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function genR(){const R=S.routines||[],hi=iso(Date.now()+7*864e5),lo=iso(Date.now()-14*864e5);let ch=false,ids=null;
+R.forEach(r=>{if(r.paused||r.gen===hi)return;
+if(!ids)ids=new Set(S.tasks.map(t=>t.id));
+let from;if(r.gen){const x=new Date(r.gen+"T00:00:00");x.setDate(x.getDate()+1);from=iso(x)}else from=r.start;
+if(from<lo)from=lo;if(from<r.start)from=r.start;
+for(let x=new Date(from+"T00:00:00");iso(x)<=hi;x.setDate(x.getDate()+1)){const d=iso(x);
+if(!r.days.includes(x.getDay()))continue;const id="rt_"+r.id+"_"+d;if(ids.has(id))continue;
+S.tasks.push({id,rid:r.id,title:r.title,date:d,time:r.time||"",status:"pend",desc:r.desc||"",cat:r.cat,prio:r.prio,dur:r.dur||0,created:d});ids.add(id)}
+r.gen=hi;ch=true});
+if(ch){try{localStorage.setItem("ovesh_os",JSON.stringify(S))}catch(e){}}return ch}
+const dtxt=r=>r.days.length===7?"Every day":[1,2,3,4,5,6,0].filter(d=>r.days.includes(d)).map(d=>DN[d]).join(", ");
+function rtl(){const R=S.routines||[];if(!R.length)return "";return `<div class="card"><h2>Repeating tasks</h2>${R.map(r=>`<div class="row sp" style="margin-bottom:8px"><div><b>${esc(r.title)}</b>${r.paused?` <span class="tag">Paused</span>`:""}<div class="mu">${dtxt(r)}${r.time?" · "+r.time:""}</div></div><div class="row"><button class="sm" onclick="rtT('${r.id}')">${r.paused?"Resume":"Pause"}</button><button class="sm ${conf===r.id?"s-miss":""}" onclick="rtD('${r.id}')">${conf===r.id?"Sure? Tap again":"Delete"}</button></div></div>`).join("")}</div>`}
+function rtT(id){const r=(S.routines||[]).find(x=>x.id===id);if(!r)return;r.paused=!r.paused;
+if(r.paused)S.tasks=S.tasks.filter(t=>!(t.rid===id&&t.status==="pend"&&t.date>today()));else r.gen=iso(Date.now()-864e5);
+save();genR();render()}
+function rtD(id){if(conf!==id){conf=id;render();return}
+S.routines=(S.routines||[]).filter(r=>r.id!==id);S.tasks=S.tasks.filter(t=>!(t.rid===id&&t.status==="pend"&&t.date>=today()));
+conf=null;save();render()}
 function setS(id,s){const t=S.tasks.find(x=>x.id===id);if(!t)return;
 if(s==="miss")return missForm(id);if(s==="res")return resForm(id);t.status=s;t.reasons=undefined;save();render()}
 function missForm(id){const T=S.tasks.find(x=>x.id===id)||{};modal(`<h2>Why did you miss this task?</h2><div class="mu" style="margin-bottom:8px">No judgement. This helps spot patterns. Pick all that apply.</div>
@@ -152,12 +179,12 @@ function resForm(id){modal(`<h2>Reschedule to</h2><input id="rd" type="date" val
 function saveRes(id){const t=S.tasks.find(x=>x.id===id),d=$("#rd").value;if(!d)return;t.status="res";S.tasks.push({id:uid(),title:t.title,date:d,time:t.time,status:"pend"});save();close_();render()}
 function del(id){if(conf!==id){conf=id;render();return}S.tasks=S.tasks.filter(x=>x.id!==id);conf=null;save();render()}
 function tasks(){const q=(window.fq||"").toLowerCase();const l=[...S.tasks].filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||"")));
-return `<div class="row sp" style="margin-bottom:12px"><h1>Tasks</h1><button class="pri" onclick="addT()">+ Add</button></div>
+return `<div class="row sp" style="margin-bottom:12px"><h1>Tasks</h1><button class="pri" onclick="addT()">+ Add</button></div>${rtl()}
 <input placeholder="Search tasks" value="${esc(window.fq||"")}" oninput="window.fq=this.value;render2()" style="width:100%;margin-bottom:12px">
 <div id="tl">${tl(l)}</div>`}
 function render2(){const q=(window.fq||"").toLowerCase();$("#tl").innerHTML=tl([...S.tasks].filter(t=>t.title.toLowerCase().includes(q)).sort((a,b)=>(b.date+(b.time||"")).localeCompare(a.date+(a.time||""))))}
 function tl(l){if(!l.length)return `<div class="card mu">No tasks yet. Tap “Add” to schedule your first one.</div>`;
-return l.map(t=>`<div class="card"><div class="row sp"><b>${esc(t.title)}</b><span class="tag ${ST[t.status][1]}">${ST[t.status][0]}</span></div>
+return l.map(t=>`<div class="card"><div class="row sp"><b>${esc(t.title)}${t.rid?" ↻":""}</b><span class="tag ${ST[t.status][1]}">${ST[t.status][0]}</span></div>
 <div class="mu">${t.date}${t.time?" · "+t.time:""}${t.cat?" · "+esc(t.cat):""}${t.prio?" · "+esc(t.prio)+" priority":""}${t.dur?" · "+t.dur+" min":""}</div>${t.desc?`<div class="mu">${esc(t.desc)}</div>`:""}
 ${t.reasons?`<div class="mu" style="margin-top:4px">${t.reasons.map(esc).join(", ")}${t.wasted?" · "+t.wasted+" min":""}${t.what?"<br>"+esc(t.what):""}${t.next?"<br>Next: "+esc(t.next):""}</div>`:""}
 <div class="row" style="margin-top:8px"><button class="sm" onclick="setS('${t.id}','done')">Done</button><button class="sm" onclick="setS('${t.id}','part')">Partial</button><button class="sm" onclick="setS('${t.id}','miss')">Missed</button><button class="sm" onclick="setS('${t.id}','res')">Reschedule</button><button class="sm ${conf===t.id?"s-miss":""}" onclick="del('${t.id}')">${conf===t.id?"Sure? Tap again":"Delete"}</button></div></div>`).join("")}
@@ -294,7 +321,8 @@ h+=`<div class="grid2">${kt("LEADS",Ls.length)}${kt("CONVERSION",Ls.length?pct(w
 h+=Cs.length?Cs.map(c=>`<div class="card"><div class="row sp"><b>${esc(c.name)}</b><select class="sm" onchange="setDel('${c.id}',this.value)">${DS.map(s=>`<option ${s===c.deliv?"selected":""}>${s}</option>`).join("")}</select></div><div class="mu">${esc(c.svc)} · started ${c.start||"—"}</div><div class="mu">Monthly ${inr(c.monthly)} · One-time ${inr(c.oneoff)} · Outstanding ${inr(c.out)}</div>${c.renew?`<div class="mu">Renewal: ${c.renew}</div>`:""}${c.notes?`<div class="mu">${esc(c.notes)}</div>`:""}<div class="row" style="margin-top:8px"><button class="sm" onclick="clientForm('${c.id}')">Edit</button><button class="sm ${conf===c.id?"s-miss":""}" onclick="delC('${c.id}')">${conf===c.id?"Sure? Tap again":"Delete"}</button></div></div>`).join(""):`<div class="card mu">No clients yet. Moving a lead to Won creates one automatically.</div>`;
 return h}
 function dlL(){const q=x=>'"'+String(x??"").replace(/"/g,'""')+'"';const c="business,owner,phone,city,category,website,maps,profile_status,contacted,next_followup,service,value,stage,notes\n"+S.leads.map(l=>[l.biz,l.own,l.ph,l.city,l.cat,l.web,l.map,l.prof,l.dc,l.fu,l.svc,l.val,l.stage,l.notes].map(q).join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));a.download="ovesh-leads.csv";a.click()}
-function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tasks))throw 0;S=Object.assign({tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[]},d);save();$("#rm").textContent="Restored.";}catch(e){$("#rm").textContent="That file is not a valid backup."}};r.readAsText(f)}
+function restore(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.tasks))throw 0;S=Object.assign({tasks:[],trades:[],leads:[],clients:[],refl:{},goal:1000000,income:0,reviews:[],routines:[]},d);save();$("#rm").textContent="Restored.";}catch(e){$("#rm").textContent="That file is not a valid backup."}};r.readAsText(f)}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&genR())render()});
 render();
 </script><div id="auth" style="position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:30"><button id="loginBtn" class="sm">Continue with Google</button></div>
 
@@ -339,7 +367,7 @@ render();
 
   const auth = getAuth(getApp());
   const db = getFirestore(getApp());
-  const COLS = ["tasks", "trades", "leads", "clients", "reviews", "refl"];
+  const COLS = ["tasks", "trades", "leads", "clients", "reviews", "routines", "refl"];
   const origSet = Storage.prototype.setItem;
   let me = null, ready = false, timer = null, shadow = {}, chain = Promise.resolve();
   const enqueue = f => (chain = chain.then(f).catch(() => {}));
@@ -358,7 +386,7 @@ render();
 
   const snapshot = () => {
     const m = new Map();
-    ["tasks", "trades", "leads", "clients", "reviews"].forEach(c => (S[c] || []).forEach(x => { if (x && x.id) m.set(c + "/" + x.id, [c, x.id, clean(c, x)]); }));
+    ["tasks", "trades", "leads", "clients", "reviews", "routines"].forEach(c => (S[c] || []).forEach(x => { if (x && x.id) m.set(c + "/" + x.id, [c, x.id, clean(c, x)]); }));
     Object.entries(S.refl || {}).forEach(([d, x]) => m.set("refl/" + d, ["refl", d, clean("refl", x)]));
     return m;
   };
